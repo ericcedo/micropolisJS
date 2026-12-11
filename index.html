@@ -85,11 +85,16 @@
               <span id="cclass">VILLAGE</span>
             </div>
             <div class="elided">
-              Population:<br /> <span id="population">0</span>
+              <span class="popLabel">Population:</span><br class="popBreak" /> <span id="population">0</span>
             </div>
           </div>
         </div>
+        <div id="phoneStatus" class="phoneOnly z1 initialHidden">
+          <span id="pausedBadge" class="hidden">Paused</span>
+          <button id="phonePause">Pause</button>
+        </div>
         <div id="miscButtons" class="alignCenter leftedge open controlShadow width140 padding10 mintcream z1 initialHidden">
+          <header class="phoneOnly menuHeader chunk white alignCenter">City</header>
           <div class="inner">
             <div>
               <button id="budgetRequest" class="miscButton">Budget</button>
@@ -113,10 +118,13 @@
               <button id="pauseRequest" class="miscButton">Pause</button>
             </div>
           </div>
+          <div class="phoneOnly menuFooter"><button id="menuClose" class="cancel">Close</button></div>
         </div>
         <div id="RCIContainer" class="controlShadow leftedge width140 padding10 mintcream z1 initialHidden"></div>
         <div id="controls" class="controlShadow mintcream z1 initialHidden rightedge open">
-          <div id="toolInfo" class="alignCenter"><span id="toolOutput">Tools</span></div>
+          <div id="toolInfo" class="alignCenter"><span id="toolOutput">Tools</span><button id="toolDone" class="phoneOnly hidden">Done</button></div>
+          <div id="tray">
+          <button id="cityMenuButton" class="phoneOnly chunk">City</button>
           <div id="buttons">
             <button id="residentialButton" data-size="3" data-tool="residential" data-colour="lime" class="toolButton unselected">Residential $100</button>
             <button id="nuclearButton" data-size="4" data-tool="nuclear" data-colour="mistyrose" class="toolButton unselected">Nuclear $5000</button>
@@ -134,6 +142,7 @@
             <button id="airportButton" data-size="6" data-tool="airport" data-colour="violet" class="toolButton unselected">Airport $10000</button>
             <button id="queryButton" data-size="1" data-tool="query" data-colour="cyan" class="toolButton unselected">Query</button>
             <button id="parkButton" data-size="1" data-tool="park" data-colour="darkgreen" class="toolButton unselected">Park $10</button>
+          </div>
           </div>
         </div>
         <div id="tw" class="z1 rightedge initialHidden">
@@ -169,7 +178,7 @@
       <footer id="footer" class="alignCenter chunk white padding10">
         Enjoyed micropolisJS? <a href="https://www.refuweegee.co.uk/your-donations">Click here to donate to a charity whose work I love!</a>
         <div id="author" class="open">Brought to you by <a rel="author" href="http://www.graememcc.co.uk" target="_blank">Graeme McCutcheon</a><i><a rel="author" href="https://twitter.com/graememcc" target="_blank">(@graememcc)</a></i> and <a rel="author" href="https://github.com/graememcc/micropolisJS/graphs/contributors" target="_blank">contributors</a>
-          <div id="modified">This is a modified version (touch controls added). <a href="https://github.com/ericcedo/micropolisJS" target="_blank">Source</a></div>
+          <div id="modified">This is a modified version (touch controls and phone layout added). <a href="https://github.com/ericcedo/micropolisJS" target="_blank">Source</a></div>
           <div id="build">Build: <%= htmlWebpackPlugin.options.gitHash %></div>
         </div>
         <div class="nameLicense">
@@ -181,6 +190,7 @@
            Budget
         </header>
         <div id="budgetFormContainer" class="padding10 open">
+          <p id="mandatoryNote" class="phoneOnly">End of year. Set your budget to keep the city running.</p>
           <form id="budgetForm">
             <div id="taxInfo" class="elided budgetData">Tax Collected: <span id="taxesCollected"></span></div>
             <div id="cashInfo" class="elided budgetRight budgetData">Cashflow: <span id="cashFlow"></span></div>

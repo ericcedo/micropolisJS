@@ -18,6 +18,7 @@ import { GameCanvas } from './gameCanvas.js';
 import { GameTools } from './gameTools.js';
 import * as Messages from './messages.ts';
 import { MiscUtils } from './miscUtils.js';
+import { isPhone } from './phoneUI.js';
 
 var InputStatus = EventEmitter(function(map, tileWidth) {
   this.gameTools = new GameTools(map);
@@ -250,17 +251,20 @@ var toolButtonHandler = function(e) {
   $('.selected').each(function() {
     $(this).removeClass('selected');
     $(this).addClass('unselected');
+    $(this).attr('aria-pressed', 'false');
   });
 
-  // Add highlight
-  $(e.target).removeClass('unselected');
-  $(e.target).addClass('selected');
+  // Add highlight. Use currentTarget: the label inside the button may be what was actually clicked.
+  var button = e.currentTarget;
+  $(button).removeClass('unselected');
+  $(button).addClass('selected');
+  $(button).attr('aria-pressed', 'true');
 
-  this.toolName = $(e.target).attr('data-tool');
-  this.toolWidth = $(e.target).attr('data-size');
+  this.toolName = $(button).attr('data-tool');
+  this.toolWidth = $(button).attr('data-size');
   this.currentTool = this.gameTools[this.toolName];
-  this.toolColour = $(e.target).attr('data-colour');
-  $(toolOutputID).html('Tools');
+  this.toolColour = $(button).attr('data-colour');
+  this.setToolMessage(null);
 
   if (this.toolName !== 'query') {
     $(this.canvasID).removeClass('helpPointer');
@@ -289,9 +293,43 @@ InputStatus.prototype.clearTool = function() {
   }
 
   this.currentTool = null;
+  this.toolName = null;
   this.toolWidth = 0;
   this.toolColour = '';
-  $('.selected').removeClass('selected');
+  $('.toolButton.selected').removeClass('selected').addClass('unselected').attr('aria-pressed', 'false');
+  this.setToolMessage(null);
+};
+
+
+// The tool line (#toolOutput), first match wins:
+//   1. a tool result message, such as "Insufficient funds to build that" (shown in amber on a phone);
+//   2. on a phone with a tool picked: the tool's name and price, then how to use it;
+//   3. otherwise "Tools", as upstream always showed.
+// The message stays until the next tool result, a new tool, or putting the tool down.
+InputStatus.prototype.setToolMessage = function(message) {
+  var picked = this.currentTool !== null && this.currentTool !== undefined;
+  $('#toolDone').toggleClass('hidden', !picked);
+
+  if (message) {
+    $('#toolInfo').addClass('warn');
+    $(toolOutputID).text(message);
+    return;
+  }
+
+  $('#toolInfo').removeClass('warn');
+  $(toolOutputID).text(this._toolHint(picked));
+};
+
+
+InputStatus.prototype._toolHint = function(picked) {
+  if (!picked || !isPhone())
+    return 'Tools';
+
+  if (this.toolName === 'query')
+    return 'Tap a tile to inspect.';
+
+  var label = $('.toolButton[data-tool="' + this.toolName + '"]').text().replace(/\s+/g, ' ').trim();
+  return label + '. ' + (this.currentTool.isDraggable ? 'Drag to build.' : 'Tap to place.');
 };
 
 

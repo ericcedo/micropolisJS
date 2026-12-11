@@ -39,12 +39,15 @@ import { Simulation } from './simulation.js';
 import { Storage } from './storage.js';
 import { Text } from './text.js';
 import { TouchWarnWindow } from './touchWarnWindow.js';
+import { initPhoneUI } from './phoneUI.js';
 
 var disasterTimeout = 20 * 1000;
 
 
 function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name) {
   difficulty = difficulty || 0;
+  // Before the canvas measures its container: the phone layout sizes the page differently once a game starts
+  $('body').addClass('ingame');
   var savedGame;
 
   if (!gameMap.isSavedGame) {
@@ -72,6 +75,7 @@ function Game(gameMap, tileSet, snowTileSet, spriteSheet, difficulty, name) {
   this.gameCanvas = new GameCanvas('canvasContainer');
   this.gameCanvas.init(this.gameMap, this.tileSet, spriteSheet);
   this.inputStatus = new InputStatus(this.gameMap, tileSet.tileWidth);
+  initPhoneUI(this.inputStatus);
 
   this.dialogOpen = false;
   this._openWindow = null;
@@ -409,6 +413,9 @@ Game.prototype.handleBudgetWindowClosure = function(data) {
       this.simulation.budget.updateFundEffects();
     }
   }
+
+  if (!this.simNeededBudget)
+    $('#budget').removeClass('mandatory');
 };
 
 
@@ -442,6 +449,8 @@ Game.prototype.handleScreenshotRequest = makeWindowOpenHandler('screenshot');
 
 Game.prototype.handleMandatoryBudget = function() {
   this.simNeededBudget = true;
+  // On a phone the year-end budget hides Cancel (cancelling it leaves the city waiting with no sign why)
+  $('#budget').addClass('mandatory');
   this.handleBudgetRequest();
 };
 
@@ -467,15 +476,15 @@ Game.prototype.handleTool = function(data) {
   tool.modifyIfEnoughFunding(budget);
   switch (tool.result) {
     case tool.TOOLRESULT_NEEDS_BULLDOZE:
-      $('#toolOutput').text(Text.toolMessages.needsDoze);
+      this.inputStatus.setToolMessage(Text.toolMessages.needsDoze);
       break;
 
     case tool.TOOLRESULT_NO_MONEY:
-      $('#toolOutput').text(Text.toolMessages.noMoney);
+      this.inputStatus.setToolMessage(Text.toolMessages.noMoney);
       break;
 
     default:
-      $('#toolOutput').html('Tools');
+      this.inputStatus.setToolMessage(null);
   }
 };
 

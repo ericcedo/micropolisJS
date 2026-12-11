@@ -918,3 +918,588 @@ nav li {
   left: 5px;
   bottom: 5px;
 }
+
+/* ------------------------------------------------------------------------------------------------------------
+ * Phone layout (added in Eric Cedo's fork; approved mockup: docs/mockups/phone-layout.html).
+ *
+ * Switches on under the same media query that used to show #tooSmall: 590px wide or less, or 582px tall or
+ * less. Nothing in this block applies from 591 x 583 up. The phone-only controls are wired in src/phoneUI.js.
+ * ------------------------------------------------------------------------------------------------------------ */
+
+.phoneOnly {
+  display: none;
+}
+
+.toolButton b {
+  font-weight: inherit;
+}
+
+@media (max-width: 590px), (max-height: 582px) {
+  #tooSmall, #tooSmall[data-hasscript=true] {
+    display: none !important;
+  }
+
+  .phoneOnly:not(.hidden):not(.initialHidden) {
+    display: revert;
+  }
+
+  /* Start screen and new game form: one scrolling column, credits under it */
+  body:not(.ingame) #wrapper {
+    overflow-y: auto;
+  }
+
+  body:not(.ingame) main {
+    position: relative;
+    bottom: auto;
+  }
+
+  header h1 {
+    margin-left: 12px;
+  }
+
+  #splash, #start {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: auto;
+    height: auto;
+    margin: 12px;
+  }
+
+  #splashContainer, #splashButtonContainer, #splashButtons {
+    position: static;
+  }
+
+  #splashContainer canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  #splashButtons button {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 8px 0;
+  }
+
+  #start {
+    font-size: 16px;
+  }
+
+  #nameForm {
+    box-sizing: border-box;
+    width: 100%;
+    height: 44px;
+    margin: 8px 0;
+    font-size: 18px;
+  }
+
+  #playForm label[for^=difficulty] {
+    display: inline-block;
+    padding: 12px 8px 12px 0;
+  }
+
+  #playForm input.difficulty {
+    width: 24px;
+    height: 24px;
+    vertical-align: middle;
+  }
+
+  #playit {
+    width: 100%;
+    height: 44px;
+    margin-top: 10px;
+  }
+
+  footer {
+    position: relative;
+    height: auto;
+    font-size: 12px;
+  }
+
+  /* In a game: the map fills the screen between the status bar and the tool tray */
+  body.ingame #header, body.ingame #footer, body.ingame #tw, body.ingame #debug {
+    display: none;
+  }
+
+  body.ingame #wrapper {
+    top: 0;
+  }
+
+  body.ingame main {
+    bottom: 0;
+  }
+
+  .bar-stripe, #infobar, #controls, .menuHeader {
+    background-color: darkslategray;
+    background-image: repeating-linear-gradient(-45deg, transparent, transparent 35px, rgba(255, 255, 255, 0.2) 35px, rgba(255, 255, 255, 0.2) 70px);
+    color: white;
+  }
+
+  /* Status bar */
+  #infobar {
+    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: auto;
+    padding: 6px 10px;
+    text-align: left;
+    z-index: 3;
+    box-shadow: 0 6px 18px rgba(31, 28, 31, 0.55);
+  }
+
+  #infobar .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+    font-size: 13px;
+  }
+
+  #infobar .inner > div:first-child {
+    flex: 1 0 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    line-height: 44px;
+    padding-right: 150px;
+    font-size: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #infobar .inner > div:nth-child(4), #infobar .inner > div:nth-child(5), .popLabel, .popBreak {
+    display: none;
+  }
+
+  #population::before {
+    content: 'Pop ';
+  }
+
+  #phoneStatus {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    z-index: 4;
+    align-items: center;
+  }
+
+  #phoneStatus:not(.initialHidden) {
+    display: flex;
+  }
+
+  #pausedBadge {
+    margin-right: 56px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: white;
+    color: darkslategray;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  #phonePause {
+    width: auto;
+    min-width: 72px;
+    height: 44px;
+    background: white;
+    color: darkslategray;
+    font-weight: bold;
+  }
+
+  /* Demand meter: drawn at its normal 140px size, then shrunk into the status bar */
+  #RCIContainer {
+    top: 7px;
+    left: auto;
+    right: 90px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  #RCIContainer canvas {
+    transform: scale(0.3);
+    transform-origin: top right;
+    background: mintcream;
+    border-radius: 3px;
+  }
+
+  /* Tool tray */
+  #controls {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    padding: 6px 0 10px;
+    z-index: 3;
+    box-shadow: 0 -6px 18px rgba(31, 28, 31, 0.55);
+  }
+
+  #toolInfo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 10px 6px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  #toolOutput {
+    flex: 1;
+  }
+
+  #toolInfo.warn #toolOutput {
+    color: #ffd24d;
+  }
+
+  #toolDone {
+    width: auto;
+    height: 44px;
+    padding: 0 14px;
+    background: white;
+    color: darkslategray;
+    font-weight: bold;
+  }
+
+  #tray {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 10px;
+  }
+
+  #cityMenuButton {
+    flex: none;
+    width: auto;
+    height: 52px;
+    padding: 0 14px;
+    background: mintcream;
+    color: darkslategray;
+    font-size: 17px;
+  }
+
+  #buttons {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 10px 4px 0;
+    scrollbar-width: none;
+  }
+
+  .toolButton {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: auto;
+    height: 52px;
+    margin: 0;
+    padding: 4px 12px;
+    border: 2px solid transparent;
+    line-height: 1.15;
+    text-align: left;
+  }
+
+  .toolButton b {
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .toolButton.selected {
+    border-color: white;
+    outline: 3px solid black;
+    outline-offset: -5px;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* White on dodgerblue reads 3.24:1; black reads 6.49:1 */
+  #portButton {
+    color: black;
+  }
+
+  /* Everyday tools first, costly buildings last */
+  #bulldozerButton { order: 1; }
+  #queryButton { order: 2; }
+  #roadButton { order: 3; }
+  #railButton { order: 4; }
+  #wireButton { order: 5; }
+  #parkButton { order: 6; }
+  #residentialButton { order: 7; }
+  #commercialButton { order: 8; }
+  #industrialButton { order: 9; }
+  #policeButton { order: 10; }
+  #fireButton { order: 11; }
+  #coalButton { order: 12; }
+  #nuclearButton { order: 13; }
+  #portButton { order: 14; }
+  #stadiumButton { order: 15; }
+  #airportButton { order: 16; }
+
+  /* Game messages sit just above the tray */
+  #notifications {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 136px;
+    width: auto;
+    height: auto;
+    min-height: 20px;
+    padding: 9px 12px;
+    transform: none;
+    white-space: normal;
+    z-index: 3;
+  }
+
+  /* Shipped red with yellow text reads 3.72:1; this red reads 6.6:1 */
+  #notifications.bad {
+    background-color: #b30000;
+  }
+
+  /* City menu: today's left-hand buttons, as a sheet */
+  #miscButtons {
+    display: none;
+  }
+
+  body.menuOpen #miscButtons {
+    display: block;
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    z-index: 30;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+  }
+
+  .menuHeader {
+    height: auto;
+    padding: 10px 12px;
+    font-size: 24px;
+  }
+
+  #miscButtons .miscButton {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 52px;
+    padding: 0 18px;
+    border-radius: 0;
+    border-bottom: 1px solid #cdd;
+    background: mintcream;
+    color: black;
+    font-size: 16px;
+    text-align: left;
+  }
+
+  #miscButtons .miscButton::before {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1px solid black;
+    border-radius: 3px;
+  }
+
+  #budgetRequest::before { background: dodgerblue; }
+  #evalRequest::before { background: forestgreen; }
+  #disasterRequest::before { background: red; }
+  #saveRequest::before { background: violet; }
+  #settingsRequest::before { background: #663399; }
+  #screenshotRequest::before { background: tomato; }
+
+  #miscButtons .miscButton:disabled {
+    color: #555;
+  }
+
+  #miscButtons #pauseRequest {
+    display: none;
+  }
+
+  .menuFooter {
+    padding: 10px 12px 14px;
+    background: white;
+  }
+
+  #menuClose {
+    width: 100%;
+    height: 44px;
+  }
+
+  /* Every dialog becomes a sheet from the bottom */
+  .modal {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 86%;
+    overflow-y: auto;
+    transform: none;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .modal header {
+    position: sticky;
+    top: 0;
+    height: auto;
+    padding: 10px 12px;
+    font-size: 24px;
+    color: white;
+  }
+
+  .modal button, .modal input[type="submit"] {
+    width: auto;
+    min-width: 96px;
+    height: 44px;
+  }
+
+  #budgetForm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+  }
+
+  #budgetForm > div, #budgetForm > fieldset, .budgetRight {
+    display: block;
+    width: auto;
+    margin-left: 0;
+  }
+
+  #budgetForm > fieldset, #budgetButtons {
+    grid-column: 1 / -1;
+  }
+
+  #budgetForm > fieldset {
+    margin: 0 0 4px;
+    padding: 6px 12px 10px;
+    border: 1px solid #999;
+    border-radius: 6px;
+  }
+
+  #budgetForm legend {
+    font-weight: bold;
+  }
+
+  #budgetForm input[type="range"] {
+    width: 100%;
+    max-width: none;
+    height: 44px;
+    box-sizing: border-box;
+  }
+
+  #budgetButtons {
+    display: flex;
+    gap: 8px;
+    position: sticky;
+    bottom: 0;
+    padding: 10px 0;
+    background: white;
+  }
+
+  #budgetButtons > * {
+    flex: 1;
+  }
+
+  #budget.mandatory #budgetCancel, #budget:not(.mandatory) #mandatoryNote {
+    display: none;
+  }
+
+  #mandatoryNote {
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+
+  #statisticsList, .queryList {
+    width: auto;
+    padding: 0;
+  }
+
+  .queryItem, .statisticsItem, .statisticsRight {
+    width: auto;
+  }
+
+  #statisticsList {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+  }
+
+  #statisticsList dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+/* Phone turned sideways (or a short laptop window): status on one row, tools in a rail on the right */
+@media (max-width: 590px) and (orientation: landscape), (max-height: 582px) and (orientation: landscape) {
+  #infobar .inner {
+    flex-wrap: nowrap;
+    padding-right: 260px;
+  }
+
+  #infobar .inner > div:first-child {
+    flex: 0 1 auto;
+    padding-right: 0;
+    font-size: 18px;
+  }
+
+  #controls {
+    top: 56px;
+    left: auto;
+    width: 112px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #toolInfo {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding: 0;
+    font-size: 12px;
+  }
+
+  #tray {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+    padding: 0;
+  }
+
+  #buttons {
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  .toolButton {
+    width: 100%;
+  }
+
+  #notifications {
+    left: 8px;
+    right: 122px;
+    bottom: 10px;
+  }
+}

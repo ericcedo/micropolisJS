@@ -297,8 +297,8 @@ InputStatus.prototype.clearTool = function() {
 
 // Touch controls (added in Eric Cedo's fork; not part of upstream micropolisJS).
 //
-// One finger with a tool selected uses the tool: a tap places it, and a drag paints draggable tools such as roads,
-// wire and zones, exactly as a mouse drag does. One finger with no tool selected, or two fingers at any time,
+// One finger with a tool selected uses the tool: a tap places it, and a drag paints the draggable tools (road, rail and
+// wire), exactly as a mouse drag does. One finger with no tool selected, or two fingers at any time,
 // scrolls the map. Scrolling is accumulated in tiles in panX/panY, which Game.handleInput consumes each tick.
 var TAP_SLOP = 10;
 

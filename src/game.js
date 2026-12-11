@@ -513,6 +513,20 @@ Game.prototype.handleInput = function() {
       this.gameCanvas.moveEast();
     else if (this.inputStatus.down)
       this.gameCanvas.moveSouth();
+
+    // Touch scrolling, accumulated in tiles by InputStatus
+    for (; this.inputStatus.panX > 0; this.inputStatus.panX--)
+      this.gameCanvas.moveEast();
+    for (; this.inputStatus.panX < 0; this.inputStatus.panX++)
+      this.gameCanvas.moveWest();
+    for (; this.inputStatus.panY > 0; this.inputStatus.panY--)
+      this.gameCanvas.moveSouth();
+    for (; this.inputStatus.panY < 0; this.inputStatus.panY++)
+      this.gameCanvas.moveNorth();
+  } else {
+    // Drop any scroll gathered while a dialog was open
+    this.inputStatus.panX = 0;
+    this.inputStatus.panY = 0;
   }
 
   if (this.inputStatus.escape) {

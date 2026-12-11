@@ -63,6 +63,8 @@ var InputStatus = EventEmitter(function(map, tileWidth) {
   this.mouseUpHandler = mouseUpHandler.bind(this);
   this.canvasClickHandler = canvasClickHandler.bind(this);
 
+  this._addTouchListeners();
+
   $('.toolButton').click(toolButtonHandler.bind(this));
   $('#budgetRequest').click(budgetHandler.bind(this));
   $('#evalRequest').click(evalHandler.bind(this));
@@ -290,6 +292,151 @@ InputStatus.prototype.clearTool = function() {
   this.toolWidth = 0;
   this.toolColour = '';
   $('.selected').removeClass('selected');
+};
+
+
+// Touch controls (added in Eric Cedo's fork; not part of upstream micropolisJS).
+//
+// One finger with a tool selected uses the tool: a tap places it, and a drag paints draggable tools such as roads,
+// wire and zones, exactly as a mouse drag does. One finger with no tool selected, or two fingers at any time,
+// scrolls the map. Scrolling is accumulated in tiles in panX/panY, which Game.handleInput consumes each tick.
+var TAP_SLOP = 10;
+
+var touchCentre = function(touches) {
+  var x = 0, y = 0;
+  for (var i = 0; i < touches.length; i++) {
+    x += touches[i].clientX;
+    y += touches[i].clientY;
+  }
+  return {clientX: x / touches.length, clientY: y / touches.length};
+};
+
+
+var isCanvasTouch = function(e) {
+  return e.target && e.target.id === this.canvasID.replace(/^#/, '');
+};
+
+
+var resetTouch = function() {
+  this._touchMode = null;
+  this._dragging = false;
+  this._lastDragX = -1;
+  this._lastDragY = -1;
+  this.mouseX = -1;
+  this.mouseY = -1;
+};
+
+
+var touchStartHandler = function(e) {
+  if (!isCanvasTouch.call(this, e))
+    return;
+
+  e.preventDefault();
+
+  var centre = touchCentre(e.touches);
+  this._touchStart = centre;
+  this._panRemainderX = 0;
+  this._panRemainderY = 0;
+  this._lastPan = centre;
+
+  if (e.touches.length > 1 || this.currentTool === null) {
+    // A second finger cancels any stroke in progress and switches to scrolling
+    this._touchMode = 'pan';
+    this._dragging = false;
+    this.mouseX = -1;
+    this.mouseY = -1;
+    return;
+  }
+
+  var coords = this.getRelativeCoordinates(e.touches[0]);
+  this.mouseX = coords.x;
+  this.mouseY = coords.y;
+
+  if (this.currentTool.isDraggable) {
+    this._touchMode = 'paint';
+    this._dragging = true;
+    this._emitEvent(Messages.TOOL_CLICKED, {x: this.mouseX, y: this.mouseY});
+    this._lastDragX = Math.floor(this.mouseX / this._tileWidth);
+    this._lastDragY = Math.floor(this.mouseY / this._tileWidth);
+  } else {
+    this._touchMode = 'tap';
+  }
+};
+
+
+var touchMoveHandler = function(e) {
+  if (this._touchMode === null || !isCanvasTouch.call(this, e))
+    return;
+
+  e.preventDefault();
+
+  if (this._touchMode === 'pan') {
+    var centre = touchCentre(e.touches);
+    // Dragging the map left reveals what is to the east, so the view moves opposite to the finger
+    this._panRemainderX += this._lastPan.clientX - centre.clientX;
+    this._panRemainderY += this._lastPan.clientY - centre.clientY;
+    this._lastPan = centre;
+
+    var tilesX = Math.trunc(this._panRemainderX / this._tileWidth);
+    var tilesY = Math.trunc(this._panRemainderY / this._tileWidth);
+    this.panX += tilesX;
+    this.panY += tilesY;
+    this._panRemainderX -= tilesX * this._tileWidth;
+    this._panRemainderY -= tilesY * this._tileWidth;
+    return;
+  }
+
+  var coords = this.getRelativeCoordinates(e.touches[0]);
+  this.mouseX = coords.x;
+  this.mouseY = coords.y;
+
+  if (this._touchMode === 'paint') {
+    var x = Math.floor(this.mouseX / this._tileWidth);
+    var y = Math.floor(this.mouseY / this._tileWidth);
+    if (x !== this._lastDragX || y !== this._lastDragY) {
+      this._emitEvent(Messages.TOOL_CLICKED, {x: this.mouseX, y: this.mouseY});
+      this._lastDragX = x;
+      this._lastDragY = y;
+    }
+  }
+};
+
+
+var touchEndHandler = function(e) {
+  if (this._touchMode === null)
+    return;
+
+  e.preventDefault();
+
+  if (this._touchMode === 'tap' && e.changedTouches.length > 0) {
+    var end = e.changedTouches[0];
+    var moved = Math.abs(end.clientX - this._touchStart.clientX) + Math.abs(end.clientY - this._touchStart.clientY);
+    if (moved <= TAP_SLOP) {
+      var coords = this.getRelativeCoordinates(end);
+      this._emitEvent(Messages.TOOL_CLICKED, {x: coords.x, y: coords.y});
+    }
+  }
+
+  // Lifting one of two fingers keeps scrolling with the one that remains
+  if (this._touchMode === 'pan' && e.touches.length > 0) {
+    this._lastPan = touchCentre(e.touches);
+    return;
+  }
+
+  resetTouch.call(this);
+};
+
+
+InputStatus.prototype._addTouchListeners = function() {
+  this._touchMode = null;
+  this.panX = 0;
+  this.panY = 0;
+
+  var opts = {passive: false};
+  document.addEventListener('touchstart', touchStartHandler.bind(this), opts);
+  document.addEventListener('touchmove', touchMoveHandler.bind(this), opts);
+  document.addEventListener('touchend', touchEndHandler.bind(this), opts);
+  document.addEventListener('touchcancel', resetTouch.bind(this), opts);
 };
 
 
